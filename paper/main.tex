@@ -92,7 +92,7 @@ The deterministic synthetic example establishes that a missing feature can leave
 
 For binary predictions, the baseline and the selected tree disagree exactly on the records where one is correct and the other is wrong. The accuracy gain is the fraction of records corrected by the update minus the fraction that become incorrect, whereas the prediction change rate is the sum of those fractions. These two kinds of changes can largely offset each other in accuracy. Since every disagreement belongs to at least one model's error set, the change rate is bounded above by the sum of the two error rates. In COMPAS, the sum is 81.98\%, so the observed change rate of 62.05\% is compatible with a 1.88 percentage point accuracy gain. For comparison, an update that improves on a 99\% accurate baseline on the same records can change fewer than 2\% of predictions.
 
-The COMPAS comparison describes one feature addition, one maximum tree depth, and the observed labels of a single processed sample. Its accuracy and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
+The COMPAS comparison evaluates one feature addition with a maximum tree depth of two and uses the observed labels of a single processed sample. Its accuracy and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
 
 \bibliography{references}
 \bibliographystyle{icml2024}
