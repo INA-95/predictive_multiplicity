@@ -18,7 +18,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Predictive multiplicity occurs when classifiers with similar accuracy disagree on individual predictions. We enumerate prediction patterns in two synthetic experiments and a feature-masking experiment on 6,172 COMPAS records. On XOR, expanding the model family from linear classifiers to depth-two decision trees reduces the number of optimal patterns from four to one. In a separate synthetic experiment with deterministic labels, withholding a relevant feature leaves two optimal tree patterns that disagree on 40\% of the records. In COMPAS, adding a prior-offense indicator raises in-sample optimal accuracy from 58.07\% to 59.95\% and raises ambiguity among patterns within 0.5 percentage points of the optimum from 1.04\% to 53.09\%. The experiments show how feature availability can change individual disagreement even when aggregate accuracy improves.
+Predictive multiplicity occurs when classifiers with similar accuracy disagree on individual predictions. We enumerate prediction patterns in two synthetic experiments and a feature-masking experiment on 6,172 COMPAS records. On XOR, expanding the model family from linear classifiers to depth-two decision trees reduces the number of optimal patterns from four to one. In a separate synthetic experiment with deterministic labels, withholding a relevant feature leaves two optimal tree patterns that disagree on 40\% of the records. In COMPAS, adding a prior-offense indicator raises in-sample optimal accuracy from 58.07\% to 59.95\% and raises ambiguity among patterns within 0.5 percentage points of the optimum from 1.04\% to 53.09\%. The selected highest-accuracy tree changes 62.05\% of the baseline predictions.
 \end{abstract}
 
 \section{Introduction}
@@ -84,9 +84,13 @@ Included & 0   & 1 & 0.00 & 0.00\\
 
 Table~\ref{tab:compas} shows one exactly optimal pattern in each condition. With a tolerance of 0.5 percentage points, adding the feature increases ambiguity from 1.04\% to 53.09\%. The added feature allows a tree to distinguish a group of 3,213 records with at least one prior offense and both baseline indicators equal to zero. The group contains 1,621 positive labels and 1,592 negative labels. Reversing the group's prediction changes 3,213 predictions while costing 29 correct classifications, about 0.47 percentage points of sample accuracy.
 
+We select the tree with the highest sample accuracy in the expanded condition. Its accuracy is 59.95\%, a gain of 1.88 percentage points over the baseline, and it changes 62.05\% of the baseline predictions. Among the three expanded patterns within 0.5 percentage points of the optimum, the pattern with the highest baseline agreement achieves 59.48\% accuracy and changes 10.00\% of baseline predictions. This comparison shows how strongly the selection criterion can affect which predictions change.
+
 \section{Discussion and Limitations}
 
 The deterministic synthetic example establishes that a missing feature can leave multiple exactly optimal prediction patterns, even when the model class can represent every mapping from the available binary inputs. The COMPAS experiment illustrates a complementary result: adding a feature can create a large group whose prediction is sensitive to model choice when its observed labels are nearly balanced. In this sample, accuracy and near-optimal disagreement rise together.
+
+For binary predictions, the baseline and the selected tree disagree exactly on the records where one is correct and the other is wrong. The accuracy gain is the fraction of records corrected by the update minus the fraction that become incorrect, whereas the prediction change rate is the sum of those fractions. These two kinds of changes can largely offset each other in accuracy. Since every disagreement belongs to at least one model's error set, the change rate is bounded above by the sum of the two error rates. In COMPAS, the sum is 81.98\%, so the observed change rate of 62.05\% is compatible with a 1.88 percentage point accuracy gain. For comparison, an update that improves on a 99\% accurate baseline on the same records can change fewer than 2\% of predictions.
 
 The COMPAS comparison describes one feature addition, one maximum tree depth, and the observed labels of a single processed sample. Its accuracy and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
 
