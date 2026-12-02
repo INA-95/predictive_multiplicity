@@ -18,7 +18,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Predictive multiplicity occurs when classifiers with similar accuracy disagree on individual predictions. We enumerate prediction patterns in two synthetic experiments and a feature-masking experiment on 6,172 COMPAS records. On XOR, expanding the model family from linear classifiers to depth-two decision trees reduces the number of optimal patterns from four to one. In a separate synthetic experiment with deterministic labels, withholding a relevant feature leaves two optimal tree patterns that disagree on 40\% of the records. In COMPAS, adding a prior-offense indicator raises in-sample optimal accuracy from 58.07\% to 59.95\% and raises ambiguity among patterns within 0.5 percentage points of the optimum from 1.04\% to 53.09\%. The selected highest-accuracy tree changes 62.05\% of the baseline predictions.
+Predictive multiplicity occurs when classifiers with similar accuracy disagree on individual predictions. We enumerate prediction patterns in two synthetic experiments and a feature-masking experiment on 6,172 COMPAS records. On XOR, expanding the model family from linear classifiers to depth-two decision trees reduces the number of optimal patterns from four to one. In a separate synthetic experiment with deterministic labels, withholding a relevant feature leaves two optimal tree patterns that disagree on 40\% of the records. In COMPAS, adding a prior-offense indicator raises in-sample optimal accuracy from 58.07\% to 59.95\% and raises ambiguity among patterns within 0.5 percentage points of the optimum from 1.04\% to 53.09\%. The unconstrained highest-accuracy tree changes 62.05\% of the baseline predictions. Capping the false positive rate at 10\%, 20\%, or 30\% selects the same alternative pattern, with 59.48\% accuracy and a 10.00\% prediction change rate.
 \end{abstract}
 
 \section{Introduction}
@@ -86,13 +86,38 @@ Table~\ref{tab:compas} shows one exactly optimal pattern in each condition. With
 
 We select the tree with the highest sample accuracy in the expanded condition. Its accuracy is 59.95\%, a gain of 1.88 percentage points over the baseline, and it changes 62.05\% of the baseline predictions. Among the three expanded patterns within 0.5 percentage points of the optimum, the pattern with the highest baseline agreement achieves 59.48\% accuracy and changes 10.00\% of baseline predictions. This comparison shows how strongly the selection criterion can affect which predictions change.
 
+\subsection{Model Selection Under False Positive Rate Caps}
+
+We ask whether the most accurate expanded prediction pattern changes when we limit the false positive rate (FPR). FPR is the fraction of the 3,363 records with no recorded rearrest that the model predicts will be rearrested. The false negative rate (FNR) is the fraction of the 2,809 records with a recorded rearrest that the model predicts will not be rearrested. For each cap (10\%, 20\%, and 30\%), we filter all distinct expanded patterns by their unrounded sample FPR and select the pattern with the highest sample accuracy among those that satisfy the cap. We measure prediction changes against the original 58.07\%-accurate two-feature baseline.
+
+\begin{table}[t]
+\centering
+\caption{Expanded model selection by FPR cap. All metrics are percentages measured on the COMPAS sample. Change is the percentage of predictions that differ from the two-feature baseline.}
+\label{tab:fpr-caps}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+FPR cap & Accuracy & FPR & FNR & Change\\
+\midrule
+None & 59.95 & 55.75 & 21.25 & 62.05\\
+10\% & 59.48 & 8.42 & 78.96 & 10.00\\
+20\% & 59.48 & 8.42 & 78.96 & 10.00\\
+30\% & 59.48 & 8.42 & 78.96 & 10.00\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The unconstrained optimum exceeds all three caps (Table~\ref{tab:fpr-caps}). Each cap selects the same unique prediction pattern, which is also the pattern with the highest baseline agreement within 0.5 percentage points of the unconstrained optimum. Relative to that optimum, the selected pattern reduces false positives from 1,875 to 283 and increases false negatives from 597 to 2,218. The 29 additional errors reflect a reduction of 1,592 false positives and an increase of 1,621 false negatives.
+
 \section{Discussion and Limitations}
 
 The deterministic synthetic example establishes that a missing feature can leave multiple exactly optimal prediction patterns, even when the model class can represent every mapping from the available binary inputs. The COMPAS experiment illustrates a complementary result: adding a feature can create a large group whose prediction is sensitive to model choice when its observed labels are nearly balanced. In this sample, accuracy and near-optimal disagreement rise together.
 
 For binary predictions, the baseline and the selected tree disagree exactly on the records where one is correct and the other is wrong. The accuracy gain is the fraction of records corrected by the update minus the fraction that become incorrect, whereas the prediction change rate is the sum of those fractions. These two kinds of changes can largely offset each other in accuracy. Since every disagreement belongs to at least one model's error set, the change rate is bounded above by the sum of the two error rates. In COMPAS, the sum is 81.98\%, so the observed change rate of 62.05\% is compatible with a 1.88 percentage point accuracy gain. For comparison, an update that improves on a 99\% accurate baseline on the same records can change fewer than 2\% of predictions.
 
-The COMPAS comparison evaluates one feature addition with a maximum tree depth of two and uses the observed labels of a single processed sample. Its accuracy and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
+The FPR caps change which pattern maximizes accuracy in the COMPAS sample. The selected pattern preserves more baseline predictions while missing more recorded rearrests. Reporting both error rates shows the trade-off behind the small accuracy difference.
+
+The COMPAS comparison evaluates one feature addition with a maximum tree depth of two and uses the observed labels of a single processed sample. Its accuracy, error rates, and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
 
 \bibliography{references}
 \bibliographystyle{icml2024}
