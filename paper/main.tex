@@ -1,6 +1,6 @@
 \documentclass{article}
 \usepackage{amsmath,amssymb,booktabs}
-\usepackage{icml2024}
+\usepackage[accepted]{icml2024}
 
 \icmltitlerunning{Model Class and Feature Availability in Predictive Multiplicity}
 
@@ -10,12 +10,17 @@
 \icmltitle{Model Class and Feature Availability in Predictive Multiplicity}
 
 \begin{icmlauthorlist}
-\icmlauthor{Author Name}{course}
+\icmlauthor{Sowmya Mambakkam}{course}
+\icmlauthor{In A Park}{course}
 \end{icmlauthorlist}
 \icmlaffiliation{course}{Course Project}
 \vskip 0.3in
 ]
-\printAffiliationsAndNotice{}
+% Display the affiliation on the named draft without a proceedings notice.
+\begingroup
+\renewcommand{\thefootnote}{1}
+\footnotetext{Course Project}
+\endgroup
 
 \begin{abstract}
 Predictive multiplicity occurs when models with similar accuracy make different predictions for the same individuals. We examine how model class and feature availability affect prediction disagreement in two synthetic experiments and a COMPAS feature-masking experiment. On XOR, replacing linear classifiers with decision trees of depth at most two reduced the number of optimal prediction patterns from four to one, while withholding the label-determining feature in the second experiment yielded two optimal patterns that disagreed on 40\% of cases. In COMPAS, adding a prior-offense indicator increased the best in-sample accuracy from 58.07\% to 59.95\% and raised the share of cases for which at least one candidate within 0.5 percentage points of the respective optimum disagreed with the optimal pattern from 1.04\% to 53.09\%. False positive rate caps of 10\%, 20\%, and 30\% selected the same pattern, which lowered the false positive rate and raised the false negative rate substantially at a cost of 0.47 percentage points in accuracy. These results show that models with similar accuracy can differ substantially in whom they misclassify and in the kinds of errors they make.
