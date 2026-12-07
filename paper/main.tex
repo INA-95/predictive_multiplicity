@@ -18,47 +18,71 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Predictive multiplicity occurs when classifiers with similar accuracy disagree on individual predictions. We enumerate prediction patterns in two synthetic experiments and a feature-masking experiment on 6,172 COMPAS records. On XOR, expanding the model family from linear classifiers to depth-two decision trees reduces the number of optimal patterns from four to one. In a separate synthetic experiment with deterministic labels, withholding a relevant feature leaves two optimal tree patterns that disagree on 40\% of the records. In COMPAS, adding a prior-offense indicator raises in-sample optimal accuracy from 58.07\% to 59.95\% and raises ambiguity among patterns within 0.5 percentage points of the optimum from 1.04\% to 53.09\%. The unconstrained highest-accuracy tree changes 62.05\% of the baseline predictions. Capping the false positive rate at 10\%, 20\%, or 30\% selects the same alternative pattern, with 59.48\% accuracy and a 10.00\% prediction change rate.
+Predictive multiplicity occurs when models with similar accuracy make different predictions for the same individuals. We examine how model class and feature availability affect prediction disagreement in two synthetic experiments and a COMPAS feature-masking experiment. On XOR, replacing linear classifiers with decision trees of depth at most two reduced the number of optimal prediction patterns from four to one, while withholding the label-determining feature in the second experiment yielded two optimal patterns that disagreed on 40\% of cases. In COMPAS, adding a prior-offense indicator increased the best in-sample accuracy from 58.07\% to 59.95\% and raised the share of cases for which at least one candidate within 0.5 percentage points of the respective optimum disagreed with the optimal pattern from 1.04\% to 53.09\%. False positive rate caps of 10\%, 20\%, and 30\% selected the same pattern, which lowered the false positive rate and raised the false negative rate substantially at a cost of 0.47 percentage points in accuracy. These results show that models with similar accuracy can differ substantially in whom they misclassify and in the kinds of errors they make.
 \end{abstract}
 
 \section{Introduction}
 
-Models with similar aggregate error can disagree on which individuals receive a positive prediction \citep{marx2020}. We examine two ways this can happen. A restricted model class may yield several equally good approximations to a rule that a richer class can express exactly. Alternatively, an omitted feature can make examples with different labels look identical to any classifier that uses the observed inputs. We isolate these mechanisms in synthetic examples, then measure how adding one recorded feature changes disagreement in COMPAS.
+Predictive multiplicity occurs when models with similar overall accuracy make different predictions for the same individual \citep{marx2020}. For example, two models that predict rearrest may achieve similar overall accuracy yet disagree on whether a particular person will be rearrested. Overall accuracy summarizes the proportion of cases a model predicts correctly. Identifying whose predictions depend on which model is selected therefore requires comparing predictions at the individual level.
 
-\section{Evaluation}
+Under what conditions does this disagreement increase or decrease? Given the same inputs, different model classes can represent different prediction rules. Within a fixed model class, the features provided determine what information those rules can use. We study how these two factors affect disagreement among models with similar accuracy. We also examine which prediction patterns are selected under false positive rate caps in the COMPAS sample and how those choices affect accuracy and both error rates.
 
-For a sample of \(n\) records, let \(p\) denote the vector of hard predictions produced by a classifier on those records. We count each distinct vector once. Let \(a(p)\) be its sample accuracy, \(a^\star\) the highest accuracy within the condition, and \(p^\star\) an optimal reference pattern. For an accuracy tolerance \(\epsilon\), define
-\[
-\mathcal P_\epsilon = \{p : a^\star - a(p) \leq \epsilon\}.
-\]
-Following \citet{marx2020}, ambiguity and discrepancy measure disagreement with the reference:
-\begin{align*}
-\operatorname{Amb}(\epsilon)
-&= \frac{1}{n}\sum_{i=1}^{n}
-   \mathbf{1}\{\exists p\in\mathcal P_\epsilon:p_i\ne p_i^\star\},\\
-\operatorname{Disc}(\epsilon)
-&= \max_{p\in\mathcal P_\epsilon}
-   \frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{p_i\ne p_i^\star\}.
-\end{align*}
-Ambiguity counts every record whose prediction can change across candidates. Discrepancy gives the largest fraction changed by a single candidate.
+We conducted two controlled synthetic experiments to examine the two factors separately. In the XOR experiment, we held the inputs and labels fixed and compared the optimal prediction patterns realizable by linear classifiers and decision trees of depth at most two. In the second experiment, we held the maximum tree depth fixed and either provided or withheld the feature that determined the labels. We then used the COMPAS sample to compare the best in-sample accuracy and disagreement among near-optimal prediction patterns with and without a prior-offense indicator. With the indicator included, we selected the most accurate pattern that satisfied each false positive rate cap and compared it with the pattern selected without a cap.
 
-For two binary features, linear classifiers can realize all 16 patterns except the two diagonal patterns. Binary decision trees of depth at most two can realize all 16. For the feature-masking experiments, we enumerate tree predictions by combining constant leaf predictions with the predictions from all allowable binary splits, stopping at depth two. Identical input vectors are scored using their label counts, and disagreement is weighted by the number of records in each group.
+On XOR, switching from linear classifiers to decision trees reduced the number of optimal prediction patterns from four to one. In the second synthetic experiment, withholding the label-determining feature yielded two optimal patterns that disagreed on 40\% of the cases. In COMPAS, adding the prior-offense indicator increased the best in-sample accuracy from 58.07\% to 59.95\%. Ambiguity also increased from 1.04\% to 53.09\%. Here, ambiguity is the proportion of cases for which at least one candidate within 0.5 percentage points of the best accuracy in its condition disagrees with the optimal pattern for that condition.
+
+False positive rate caps of 10\%, 20\%, and 30\% all led to the selection of the same prediction pattern. Relative to the unconstrained optimum, that pattern had an accuracy 0.47 percentage points lower, a false positive rate that fell from 55.75\% to 8.42\%, and a false negative rate that rose from 21.25\% to 78.96\%. These results show that prediction disagreement can vary with the model class and available features, and that choosing among models with similar accuracy can substantially change individual predictions and both error rates.
+
+\section{Related Work}
+
+A Rashomon set consists of models within a specified class whose predictive performance is close to or better than that of a reference model. \citet{fisher2019} used this set to characterize how much models with similar predictive performance can vary in their reliance on particular variables. In an analysis of models that predict COMPAS violent recidivism risk scores, they found that similarly performing models could differ in how much they relied on race and sex. We adopt this perspective to study how often models with similar accuracy in predicting observed rearrest disagree on individual predictions.
+
+\citet{marx2020} introduced \emph{ambiguity} and \emph{discrepancy} to quantify prediction disagreement among classifiers with similar accuracy. Ambiguity is the proportion of cases for which at least one candidate disagrees with the reference classifier, whereas discrepancy is the largest proportion of cases on which any single candidate disagrees with the reference. We compute both measures using a highest-accuracy prediction pattern as the reference in each experimental condition and compare how disagreement varies with the model class and available features. In the COMPAS analysis, we also select the most accurate prediction pattern that satisfies each false positive rate cap and compare its overall accuracy, false positive rate, and false negative rate with those of the pattern selected without a cap.
+
+\section{Problem Setup and Metrics}
+
+\subsection{Prediction Patterns and Near-Optimal Candidates}
+
+For a sample of \(n\) cases, we represent a classifier's binary predictions as a vector \(p=(p_1,\ldots,p_n)\), where \(p_i\in\{0,1\}\) is the prediction for case \(i\). Classifiers that make identical predictions on every case in the sample count as a single prediction pattern. The in-sample accuracy \(a(p)\) of pattern \(p\) is the proportion of cases for which the prediction matches the observed label.
+
+In each experimental condition, let \(a^\star\) denote the highest in-sample accuracy. We choose one pattern that achieves \(a^\star\) as the reference pattern \(p^\star\). Given an accuracy tolerance \(\epsilon\), the candidate set includes every pattern \(p\) satisfying \(a^\star-a(p)\leq\epsilon\). When \(\epsilon=0\), the set contains only optimal patterns. When \(\epsilon\) is 0.5 percentage points, the set contains all patterns whose accuracy is within 0.5 percentage points of that condition's optimum.
+
+\subsection{Ambiguity and Discrepancy}
+
+\emph{Ambiguity} is the proportion of cases for which at least one candidate disagrees with the reference pattern \(p^\star\). \emph{Discrepancy} is the largest proportion of cases on which any single candidate disagrees with \(p^\star\).
+
+\subsection{COMPAS Model Selection and Evaluation Metrics}
+
+In the COMPAS analysis, the false positive rate (FPR) is the proportion of cases with no recorded rearrest that are predicted to be rearrested. The false negative rate (FNR) is the proportion of cases with a recorded rearrest that are predicted to have no rearrest.
+
+With the prior-offense feature included, we apply FPR caps of 10\%, 20\%, and 30\% separately. For each cap, we select the pattern with the highest in-sample accuracy among candidates whose unrounded FPR is at or below the cap. We compare its in-sample accuracy, FPR, and FNR with those of the pattern that maximizes accuracy without an FPR cap under the same feature condition.
+
+The prediction change rate is the proportion of cases on which the selected pattern and the two-feature baseline disagree. The baseline is the pattern with the highest in-sample accuracy when the prior-offense feature is excluded.
 
 \section{Synthetic Experiments}
 
-\subsection{Changing the model class}
+\subsection{Changing the Model Class}
 
-We use the four binary input combinations and set \(y=x_1\oplus x_2\). The best linear classifiers each predict three of four labels correctly. Four distinct patterns attain that score, one for each possible location of the error. Relative to the first optimal pattern, ambiguity is 100\% and discrepancy is 50\%. A depth-two tree can express XOR exactly, yielding one optimal pattern on the four records and zero ambiguity and discrepancy.
+In the first synthetic experiment, we used all four combinations of two binary inputs, \(x_1\) and \(x_2\). Following the XOR rule, we assigned a label of 1 when the inputs differed and 0 when they were equal. We held the inputs and labels fixed and compared the optimal prediction patterns realizable by linear classifiers and decision trees of depth at most two.
 
-\subsection{Withholding a relevant feature}
+Linear classifiers correctly classified at most three of the four cases. Four distinct prediction patterns achieved this accuracy, each misclassifying a different case. Among the optimal patterns (\(\epsilon=0\)), ambiguity was 100\% and discrepancy was 50\%, using one of the four patterns as the reference. Decision trees of depth at most two could correctly classify all four cases, yielding a single optimal prediction pattern. Both disagreement metrics were therefore 0\%.
 
-We use five feature triples: \((0,0,0)\), \((0,0,1)\), \((0,1,1)\), \((1,0,1)\), and \((1,1,0)\). Labels are assigned deterministically as \(y=x_3\). We hold these records, labels, and the maximum tree depth fixed and vary whether \(x_3\) is available.
+\subsection{Withholding a Relevant Feature}
 
-With \(x_3\) withheld, the first two records share the same observed input and have opposite labels. Any deterministic classifier using only \((x_1,x_2)\) must miss at least one of them. Two depth-two tree patterns attain the resulting upper bound of \(4/5\), one predicting 0 for both records and one predicting 1 for both. They agree on the other three records, so ambiguity and discrepancy are both 40\%. With \(x_3\) available, a single split predicts all five labels correctly. Every optimal tree then produces the same sample predictions, and both measures are zero.
+In the second synthetic experiment, we used five cases with three binary features \((x_1,x_2,x_3)\): \((0,0,0)\), \((0,0,1)\), \((0,1,1)\), \((1,0,1)\), and \((1,1,0)\). We set the label of each case to \(y=x_3\). We held the cases and labels fixed, set the maximum tree depth to two, and compared conditions with and without \(x_3\).
+
+When \(x_3\) was withheld, the first two cases had different labels but identical observed inputs \((0,0)\). A decision tree therefore assigned them the same prediction and necessarily misclassified one of them. One optimal pattern predicted 0 for both cases, and the other predicted 1 for both. Both patterns correctly classified the remaining three cases. Each achieved 80\% accuracy, and they disagreed on two of the five cases. Among optimal patterns, ambiguity and discrepancy were therefore both 40\%.
+
+When \(x_3\) was available, a single split on \(x_3\) correctly classified all five cases. This yielded a single optimal prediction pattern, and both disagreement metrics were 0\%.
 
 \section{COMPAS Feature-Masking Experiment}
 
-We use 6,172 records from the project's processed COMPAS dataset and use the recorded \texttt{arrest} field as the label. In both conditions we enumerate depth-two-or-shallower decision trees. The baseline features indicate age at most 25 and at least one juvenile felony. The expanded condition adds an indicator for at least one prior offense. Tolerances are measured relative to each condition's own optimum.
+\subsection{Experimental Setup}
+
+We used 6,172 records from the preprocessed COMPAS dataset and took the recorded rearrest outcome (\texttt{arrest}) as the label. The baseline condition used two binary indicators: whether the individual was 25 or younger and whether they had at least one juvenile felony. The expanded condition added an indicator for at least one prior offense. In both conditions, we used the same records and labels and considered decision trees of depth at most two. For each condition, we measured the highest in-sample accuracy and quantified disagreement among prediction patterns close to that condition's optimum.
+
+\subsection{Experimental Results}
+\label{sec:compas-results}
 
 \begin{table}[t]
 \centering
@@ -82,13 +106,11 @@ Included & 0   & 1 & 0.00 & 0.00\\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:compas} shows one exactly optimal pattern in each condition. With a tolerance of 0.5 percentage points, adding the feature increases ambiguity from 1.04\% to 53.09\%. The added feature allows a tree to distinguish a group of 3,213 records with at least one prior offense and both baseline indicators equal to zero. The group contains 1,621 positive labels and 1,592 negative labels. Reversing the group's prediction changes 3,213 predictions while costing 29 correct classifications, about 0.47 percentage points of sample accuracy.
+The highest in-sample accuracy was 58.07\% with the prior-offense indicator excluded and 59.95\% with it included. In each condition, exactly one prediction pattern achieved the highest accuracy. Among patterns within 0.5 percentage points of their respective condition's optimum, ambiguity increased from 1.04\% to 53.09\% when the prior-offense indicator was added (Table~\ref{tab:compas}).
 
-We select the tree with the highest sample accuracy in the expanded condition. Its accuracy is 59.95\%, a gain of 1.88 percentage points over the baseline, and it changes 62.05\% of the baseline predictions. Among the three expanded patterns within 0.5 percentage points of the optimum, the pattern with the highest baseline agreement achieves 59.48\% accuracy and changes 10.00\% of baseline predictions. This comparison shows how strongly the selection criterion can affect which predictions change.
+With the prior-offense indicator included, the optimal pattern and one near-optimal pattern disagreed on 3,213 cases. In those cases, the near-optimal pattern produced 1,592 fewer false positives and 1,621 more false negatives. These changes largely offset each other, yielding a net increase of only 29 errors.
 
 \subsection{Model Selection Under False Positive Rate Caps}
-
-We ask whether the most accurate expanded prediction pattern changes when we limit the false positive rate (FPR). FPR is the fraction of the 3,363 records with no recorded rearrest that the model predicts will be rearrested. The false negative rate (FNR) is the fraction of the 2,809 records with a recorded rearrest that the model predicts will not be rearrested. For each cap (10\%, 20\%, and 30\%), we filter all distinct expanded patterns by their unrounded sample FPR and select the pattern with the highest sample accuracy among those that satisfy the cap. We measure prediction changes against the original 58.07\%-accurate two-feature baseline.
 
 \begin{table}[t]
 \centering
@@ -107,17 +129,21 @@ None & 59.95 & 55.75 & 21.25 & 62.05\\
 \end{tabular}
 \end{table}
 
-The unconstrained optimum exceeds all three caps (Table~\ref{tab:fpr-caps}). Each cap selects the same unique prediction pattern, which is also the pattern with the highest baseline agreement within 0.5 percentage points of the unconstrained optimum. Relative to that optimum, the selected pattern reduces false positives from 1,875 to 283 and increases false negatives from 597 to 2,218. The 29 additional errors reflect a reduction of 1,592 false positives and an increase of 1,621 false negatives.
+With the prior-offense indicator included, we applied false positive rate caps of 10\%, 20\%, and 30\% separately. For each cap, we selected the prediction pattern with the highest in-sample accuracy among candidates that satisfied it. All three caps selected the same near-optimal pattern compared with the optimum in Section~\ref{sec:compas-results}. Its false positive rate was 8.42\%, which satisfied all three caps (Table~\ref{tab:fpr-caps}).
+
+Relative to the unconstrained optimum, the selected pattern's in-sample accuracy fell from 59.95\% to 59.48\%, a decrease of 0.47 percentage points. The false positive rate decreased from 55.75\% to 8.42\%, and the false negative rate increased from 21.25\% to 78.96\%. Relative to the two-feature baseline, the unconstrained pattern changed 62.05\% of predictions, and the pattern selected under the caps changed 10.00\%. These results show that imposing a false positive rate cap can substantially affect whose predictions change and how often each type of error occurs, even when the selected patterns have similar in-sample accuracy.
 
 \section{Discussion and Limitations}
 
-The deterministic synthetic example establishes that a missing feature can leave multiple exactly optimal prediction patterns, even when the model class can represent every mapping from the available binary inputs. The COMPAS experiment illustrates a complementary result: adding a feature can create a large group whose prediction is sensitive to model choice when its observed labels are nearly balanced. In this sample, accuracy and near-optimal disagreement rise together.
+In the synthetic experiment, when the label-determining feature \(x_3\) was available, a decision tree could correctly classify all five cases with a single split, yielding a unique optimal prediction pattern. In the COMPAS sample, adding the prior-offense indicator allowed the tree to distinguish cases with and without prior offenses among individuals with identical values for the two baseline features. One group identified this way contained 1,621 cases with a recorded rearrest and 1,592 without one. The optimal pattern predicted rearrest for every case in this group, whereas a near-optimal pattern predicted no rearrest for every case in the group. The two patterns agreed on all remaining cases. Thus, they differed on 3,213 predictions across the sample, but the number of correct predictions differed by only 29, corresponding to approximately 0.47 percentage points in accuracy. Together, the experiments illustrate how prediction disagreement can depend on the label distribution within groups distinguished by an added feature.
 
-For binary predictions, the baseline and the selected tree disagree exactly on the records where one is correct and the other is wrong. The accuracy gain is the fraction of records corrected by the update minus the fraction that become incorrect, whereas the prediction change rate is the sum of those fractions. These two kinds of changes can largely offset each other in accuracy. Since every disagreement belongs to at least one model's error set, the change rate is bounded above by the sum of the two error rates. In COMPAS, the sum is 81.98\%, so the observed change rate of 62.05\% is compatible with a 1.88 percentage point accuracy gain. For comparison, an update that improves on a 99\% accurate baseline on the same records can change fewer than 2\% of predictions.
+In the COMPAS sample, the pattern selected under the false positive rate caps had an in-sample accuracy 0.47 percentage points below that of the unconstrained optimum. Its false positive rate was substantially lower, and its false negative rate was substantially higher. When choosing among candidates with similar accuracy, it is therefore important to compare which individuals receive different predictions and how the two error rates vary.
 
-The FPR caps change which pattern maximizes accuracy in the COMPAS sample. The selected pattern preserves more baseline predictions while missing more recorded rearrests. Reporting both error rates shows the trade-off behind the small accuracy difference.
+The COMPAS analysis used a single preprocessed sample and decision trees of depth at most two to compare the highest in-sample accuracy and individual-level prediction disagreement with and without the prior-offense indicator. Because we selected and evaluated prediction patterns on the same sample, evaluation on new data is needed to determine whether the differences in accuracy and prediction disagreement, as well as the changes in both error rates under false positive rate caps, are similar in other samples.
 
-The COMPAS comparison evaluates one feature addition with a maximum tree depth of two and uses the observed labels of a single processed sample. Its accuracy, error rates, and disagreement are measured on the same records used to identify the optimal patterns. The experiment therefore leaves out-of-sample behavior and the contribution of label noise unresolved.
+\section{Conclusion}
+
+The two synthetic experiments showed that the choice of model class and the features available to the model can affect both the highest attainable accuracy and the disagreement among optimal prediction patterns. In the COMPAS sample, adding a prior-offense indicator increased both the highest in-sample accuracy and disagreement among near-optimal prediction patterns. When choosing among models with similar accuracy, it is therefore important to compare overall accuracy, identify whose predictions differ, and examine how false positive and false negative rates vary across candidates.
 
 \bibliography{references}
 \bibliographystyle{icml2024}
