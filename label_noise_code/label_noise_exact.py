@@ -1,28 +1,3 @@
-"""
-Label noise and predictive multiplicity, with exact pattern enumeration.
-
-Parts
-  check      Reproduce the paper's Sections 3.1, 3.2 and Table 1 (sanity check).
-  synthetic  The paper's two synthetic setups with label noise added:
-               XOR (y = x1 xor x2), linear vs. depth-2 trees
-               five feature triples (y = x3), x3 included vs. withheld
-             Each input combination is repeated so every setting has 2,000 records,
-             then 0%, 10%, 20% of labels are flipped (nested), over 5 seeds.
-  compas     Test 2 on the real COMPAS records (both feature conditions of the paper):
-             replace each group's labels by its majority label ("clean"), flip 0-45%
-             of labels again (nested, 5 seeds), and find the injected noise level
-             that reproduces the ambiguity of the real labels.
-
-Usage
-  python label_noise_exact.py                  # everything
-  python label_noise_exact.py --part compas    # one part
-
-Data: data/compas_arrest_processed.csv (6,172 records; override with --compas).
-
-Outputs go to results/ (CSV files and two figures). Requires numpy, pandas,
-matplotlib.
-"""
-
 import argparse
 from pathlib import Path
 

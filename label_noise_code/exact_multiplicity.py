@@ -1,27 +1,7 @@
-"""
-Exact prediction-pattern enumeration on binary features.
-
-  - Records are grouped by identical binary feature vector; groups are sorted in
-    lexicographic order of their feature values.
-  - A pattern is the vector of hard predictions on the records; each distinct
-    vector is counted once.
-  - a(p) = sample accuracy, a* = best accuracy in the condition,
-    p* = the lexicographically first optimal pattern (in sorted group order).
-  - P_eps = {p : a* - a(p) <= eps}, eps in percentage points.
-  - Ambiguity and discrepancy relative to p* (Marx, Calmon & Ustun, 2020), with
-    disagreement weighted by the number of records in each group.
-
-Model classes
-  tree    decision trees of depth at most two (constant leaves combined with all
-          allowable binary splits)
-  linear  linear classifiers on two binary features: all 16 patterns on the four
-          input combinations except the two diagonal (XOR / XNOR) patterns
-"""
 
 import itertools
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Patterns on the full grid of binary inputs
